@@ -1,4 +1,7 @@
 import mongoose, {Schema} from "mongoose";
+import fs from "fs"
+import path from 'path';
+import { UPLOAD_PATH } from "../config";
 
 interface IImage {
   fileName: string; 
@@ -51,6 +54,19 @@ const productSchema = new Schema<IProduct>({
     type: Number,
     default: null
   },
+})
+
+productSchema.post('findOneAndDelete', (doc: IProduct | null) => {
+  if(doc?.image?.fileName) {
+    const filePath = path.join(
+      __dirname,
+      '..',
+      'public',
+      UPLOAD_PATH,
+      path.basename(doc.image.fileName)
+    );
+    fs.unlink(filePath, () => {})
+  }
 })
 
 export default mongoose.model<IProduct>('product', productSchema);
